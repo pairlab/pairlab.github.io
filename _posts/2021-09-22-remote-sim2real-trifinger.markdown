@@ -98,7 +98,8 @@ We performed experiments to see how the use of keypoints impacted the speed and 
 
 #### 2. The trained policies can be deployed straight from the simulator to remote real robots
 
-| Dropping and Regrasping | Recovering from failure |
+<!-- prettier-ignore -->
+| Dropping and Regrasping  |         Recovering from failure          |
 | :----------------------: | :--------------------------------------: | --------------------- | ------------------------------------ | -------------------- | ---------------------------------------- | --------------------- | ------------------------------------ |
 | ![]({{ 'drop_repose.gif' | prepend: '/assets/img/blog/s2r2-sept21/' | prepend: site.baseurl | prepend: site.url }}){: width="95%"} | ![]({{ 'recover.gif' | prepend: '/assets/img/blog/s2r2-sept21/' | prepend: site.baseurl | prepend: site.url }}){: width="95%"} |
 
@@ -114,13 +115,15 @@ Our policy is also robust towards dropping - it is able to recover from a cube f
 
 We found that our policy was fairly robust to variations in environment parameters in simulation. For example, it gracefully handles scaling up and down of the cube by ranges far exceeding randomization:
 
-| Scaled up cube | Scaled down cube |
+<!-- prettier-ignore -->
+|    Scaled up cube     |             Scaled down cube             |
 | :-------------------: | :--------------------------------------: | --------------------- | ------------------------------------ | ----------------------- | ---------------------------------------- | --------------------- | ------------------------------------ |
 | ![]({{ 'big_cube.gif' | prepend: '/assets/img/blog/s2r2-sept21/' | prepend: site.baseurl | prepend: site.url }}){: width="95%"} | ![]({{ 'small_cube.gif' | prepend: '/assets/img/blog/s2r2-sept21/' | prepend: site.baseurl | prepend: site.url }}){: width="95%"} |
 
 Surprisingly, we found that our policies were able to generalise 0-shot to other objects, for example a cuboid or a sphere:
 
-| Cuboid | Sphere |
+<!-- prettier-ignore -->
+|       Cuboid        |                  Sphere                  |
 | :-----------------: | :--------------------------------------: | --------------------- | ------------------------------------ | ------------------- | ---------------------------------------- | --------------------- | ------------------------------------ |
 | ![]({{ 'cuboid.gif' | prepend: '/assets/img/blog/s2r2-sept21/' | prepend: site.baseurl | prepend: site.url }}){: width="95%"} | ![]({{ 'sphere.gif' | prepend: '/assets/img/blog/s2r2-sept21/' | prepend: site.baseurl | prepend: site.url }}){: width="95%"} |
 
