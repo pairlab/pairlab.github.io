@@ -26,8 +26,8 @@ Please follow instructions in course material to contact staff.
 
 **Prof. Animesh Garg**
 : CODA 11th Floor, Office S1145  
- 756 West Peachtree Street  
- Atlanta, GA 30308
+756 West Peachtree Street  
+Atlanta, GA 30308
 
 {% enddetails %}
 
