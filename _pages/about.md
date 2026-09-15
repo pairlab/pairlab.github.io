@@ -8,8 +8,7 @@ profile:
   align: right
   image: pair-logo-sq-2.png
   image_circular: false # crops the image to make it circular
-  more_info: > #<p>Georgia Tech</p>
-
+  more_info: # <p>Georgia Tech</p>
 selected_papers: false # includes a list of papers marked as "selected={true}"
 social: true # includes social icons at the bottom of the page
 
