@@ -346,6 +346,11 @@ ninja.data = [{
           description: "",
           section: "People",handler: () => {
               window.location.href = "/people/alumni/braydon-zhang/";
+            },},{id: "people-dennis-anthony",
+          title: 'Dennis Anthony',
+          description: "",
+          section: "People",handler: () => {
+              window.location.href = "/people/alumni/dennis-anthony/";
             },},{id: "people-kaavya-menon",
           title: 'Kaavya Menon',
           description: "",
@@ -356,6 +361,26 @@ ninja.data = [{
           description: "",
           section: "People",handler: () => {
               window.location.href = "/people/alumni/kunal-aneja/";
+            },},{id: "people-lorand-cheng",
+          title: 'Lorand Cheng',
+          description: "",
+          section: "People",handler: () => {
+              window.location.href = "/people/alumni/lorand-cheng/";
+            },},{id: "people-misroslav-bogdanovic",
+          title: 'Misroslav Bogdanovic',
+          description: "",
+          section: "People",handler: () => {
+              window.location.href = "/people/alumni/misroslav-bogdanovic/";
+            },},{id: "people-mrinal-jain",
+          title: 'Mrinal Jain',
+          description: "",
+          section: "People",handler: () => {
+              window.location.href = "/people/alumni/mrinal-jain/";
+            },},{id: "people-nhi-nguyen",
+          title: 'Nhi Nguyen',
+          description: "",
+          section: "People",handler: () => {
+              window.location.href = "/people/alumni/nhi-nguyen/";
             },},{id: "people-ranjani-koushik",
           title: 'Ranjani Koushik',
           description: "",
@@ -376,11 +401,6 @@ ninja.data = [{
           description: "",
           section: "People",handler: () => {
               window.location.href = "/people/benjamin-joffe/";
-            },},{id: "people-dennis-anthony",
-          title: 'Dennis Anthony',
-          description: "",
-          section: "People",handler: () => {
-              window.location.href = "/people/dennis-anthony/";
             },},{id: "people-dylan-turpin",
           title: 'Dylan Turpin',
           description: "",
@@ -416,31 +436,11 @@ ninja.data = [{
           description: "",
           section: "People",handler: () => {
               window.location.href = "/people/liquan-wang/";
-            },},{id: "people-lorand-cheng",
-          title: 'Lorand Cheng',
-          description: "",
-          section: "People",handler: () => {
-              window.location.href = "/people/lorand-cheng/";
             },},{id: "people-masoud-moghani",
           title: 'Masoud Moghani',
           description: "",
           section: "People",handler: () => {
               window.location.href = "/people/masoud-moghani/";
-            },},{id: "people-misroslav-bogdanovic",
-          title: 'Misroslav Bogdanovic',
-          description: "",
-          section: "People",handler: () => {
-              window.location.href = "/people/misroslav-bogdanovic/";
-            },},{id: "people-mrinal-jain",
-          title: 'Mrinal Jain',
-          description: "",
-          section: "People",handler: () => {
-              window.location.href = "/people/mrinal-jain/";
-            },},{id: "people-nhi-nguyen",
-          title: 'Nhi Nguyen',
-          description: "",
-          section: "People",handler: () => {
-              window.location.href = "/people/nhi-nguyen/";
             },},{id: "people-shuxin-cao",
           title: 'Shuxin Cao',
           description: "",
