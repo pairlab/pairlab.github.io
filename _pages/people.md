@@ -104,17 +104,20 @@ We have been fortunate to work with exemplary colleagues over the years.
 
 {% details **Graduates/Postdocs** %}
 
-| Name                                                                          | Institution | Degree   | Year      | Currently at               |
-| ----------------------------------------------------------------------------- | ----------- | -------- | --------- | -------------------------- |
-| [Wei Yu](https://www.linkedin.com/in/wei-yu-935115179/)                       | UofT        | PhD      | 2020-2025 |                            |
-| [Krishnan Srinivasan](https://www.linkedin.com/in/kvsrinivasan/)              | Stanford    | PhD      | 2021-2025 | Tesla (Optimus)            |
-| [Kourosh Darvish](https://www.linkedin.com/in/kouroshdarvish/)                | UofT        | Postdoc  | 2022-2024 | AC, UofT (Faculty)         |
-| [Siqi Zhou](https://siqizhou.com)                                             | UofT        | Postdoc  | 2022-2022 | SFU (Faculty)              |
-| [Nikita Dvornik](https://www.linkedin.com/in/nikita-dvornik/)                 | UofT        | Postdoc  | 2021-2022 | Waabi                      |
-| [Irene Zhang](https://irenezhang30.github.io/)                                | UofT        | MSc (CS) | 2020-2022 | PhD, Oxford                |
-| [Matthew Zhang](https://scholar.google.com/citations?user=Y1y2jdoAAAAJ&hl=en) | UofT        | MSc (CS) | 2020-2022 | PhD, UofT -> MIT (postdoc) |
-| [Dylan Turpin](http://www.cs.toronto.edu/~dylanturpin/)                       | UofT        | MSc (CS) | 2019-2021 | PhD, UofT -> Nvidia        |
-| [Homanga Bhardwaj](https://homangab.github.io/)                               | UofT        | MSc (CS) | 2019-2021 | CMU (PhD) -> JHU (Faculty) |
+| Name                                                                          | Institution  | Degree   | Year      | Currently at               |
+| ----------------------------------------------------------------------------- | ------------ | -------- | --------- | -------------------------- |
+| [Miroslav Bogdanovic](https://www.linkedin.com/in/miroslavbogdanovic/)        | UofT         | Postdoc  | 2023-2025 | AC                         |
+| [Wei Yu](https://www.linkedin.com/in/wei-yu-935115179/)                       | UofT         | PhD      | 2020-2025 | Skywork AI                 |
+| [Krishnan Srinivasan](https://www.linkedin.com/in/kvsrinivasan/)              | Stanford     | PhD      | 2021-2025 | Tesla (Optimus)            |
+| [Nhi (Leona) Nguyen](https://www.linkedin.com/in/nhi-nguyen-b3042a1a8/)       | Georgia Tech | MS       | 2024-2026 | General Robotics           |
+| [Atharva Mete](https://www.linkedin.com/in/atharva-mete/)                     | Georgia Tech | MS       | 2023-2025 | Agility                    |
+| [Kourosh Darvish](https://www.linkedin.com/in/kouroshdarvish/)                | UofT         | Postdoc  | 2022-2024 | AC, UofT (Faculty)         |
+| [Siqi Zhou](https://siqizhou.com)                                             | UofT         | Postdoc  | 2022-2022 | SFU (Faculty)              |
+| [Nikita Dvornik](https://www.linkedin.com/in/nikita-dvornik/)                 | UofT         | Postdoc  | 2021-2022 | Waabi                      |
+| [Irene Zhang](https://irenezhang30.github.io/)                                | UofT         | MSc (CS) | 2020-2022 | PhD, Oxford                |
+| [Matthew Zhang](https://scholar.google.com/citations?user=Y1y2jdoAAAAJ&hl=en) | UofT         | MSc (CS) | 2020-2022 | PhD, UofT -> MIT (postdoc) |
+| [Dylan Turpin](http://www.cs.toronto.edu/~dylanturpin/)                       | UofT         | MSc (CS) | 2019-2021 | PhD, UofT -> Nvidia        |
+| [Homanga Bhardwaj](https://homangab.github.io/)                               | UofT         | MSc (CS) | 2019-2021 | CMU (PhD) -> JHU (Faculty) |
 
 {% enddetails %}
 
@@ -125,7 +128,6 @@ We have been fortunate to work with exemplary colleagues over the years.
 | [Ayush Agarwal](https://www.linkedin.com/in/ayush-agarwal05/)                              | Georgia Tech | BS                    | 2024-2026 | Stanford (MS)             |
 | [Aditya Bajoria](https://www.linkedin.com/in/abajoria04/)                                  | Georgia Tech | BS                    | 2024-2026 |                           |
 | [Kunal Aneja](https://www.linkedin.com/in/kunal-aneja/)                                    | Georgia Tech | BSMS                  | 2022-2026 | Google Deepmind           |
-| [Atharva Mete](https://www.linkedin.com/in/atharva-mete/)                                  | Georgia Tech | BSMS                  | 2023-2025 | Agility                   |
 | [Jia Lin (Alan) Yuan](https://www.linkedin.com/in/jalnyn/)                                 | UofT         | BS (CS)               | 2021-2024 | MScAC, Instacart          |
 | [Arthur Allshire](https://allshire.org)                                                    | UofT         | Engg. Sci.            | 2020-2023 | PhD, UC Berkeley          |
 | [Ritvik Singh](https://www.linkedin.com/in/ritvik-singh/)                                  | UofT         | Engg. Sci.            | 2020-2023 | Nvidia                    |

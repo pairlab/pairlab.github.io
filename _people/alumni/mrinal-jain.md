@@ -4,7 +4,7 @@ name: Mrinal Jain
 role: UG Student #description of the role
 img: assets/img/people/mrinal-jain.jpeg
 category: ug # pi, postdoc, phd, ms, ug, visitor
-status: current # current, alumni
+status: alumni # current, alumni
 #links and socials
 email: mrinal@gatech.edu
 website:

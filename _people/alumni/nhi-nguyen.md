@@ -4,7 +4,7 @@ name: Nhi Nguyen (Leona)
 role: MS Student #description of the role
 img: assets/img/people/nhi-nguyen.jpeg
 category: ms # pi, postdoc, phd, ms, ug, visitor
-status: current # current, alumni
+status: alumni # current, alumni
 #links and socials
 email: nnguyen349@gatech.edu
 website:
