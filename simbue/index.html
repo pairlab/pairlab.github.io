@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SIMbue: Simulation Imbues Visuomotor Policies with Viewpoint Robustness</title>
+    <meta
+      name="description"
+      content="SIMbue learns viewpoint transformations from simulation and robot control from demonstrations recorded at a single camera pose."
+    />
+
+    <link rel="canonical" href="https://www.pair.toronto.edu/simbue/" />
+
+    <link rel="icon" href="assets/simbue-logo.svg" />
+    <link rel="stylesheet" href="styles/site.css" />
+    <link rel="stylesheet" href="styles/figures.css" />
+    <link rel="stylesheet" href="styles/diagram.css" />
+    <script type="module" src="scripts/page.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position: absolute">
+      <symbol id="paper-icon" viewBox="0 0 24 24">
+        <path d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h5" />
+      </symbol>
+      <symbol id="code-icon" viewBox="0 0 24 24">
+        <path d="m7 6-6 6 6 6 M17 6l6 6-6 6 M14 3l-4 18" />
+      </symbol>
+      <symbol id="menu-icon" viewBox="0 0 24 24"><path d="M3 5h18 M3 12h18 M3 19h18" /></symbol>
+    </svg>
+
+    <a class="skip" href="#motivation">Skip to motivation</a>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="#overview"><img src="assets/simbue-logo.svg" width="81" height="25" alt="SIMbue" /></a>
+        <div class="actions">
+          <button class="button outline" type="button" data-unreleased="arXiv" aria-label="arXiv (coming soon)">arXiv</button>
+
+          <button class="button primary" type="button" data-unreleased="Code" aria-label="Code (coming soon)">Code</button>
+
+          <button class="menu" type="button" aria-label="Page navigation" aria-controls="contents" aria-expanded="false">
+            <svg width="20" height="20" aria-hidden="true"><use href="#menu-icon" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <div class="wrap layout">
+      <nav id="contents" aria-label="On this page">
+        <p>On this page</p>
+
+        <a href="#overview">Overview</a>
+
+        <a href="#motivation">Motivation</a>
+
+        <a href="#real-to-sim">Agentic real2sim</a>
+
+        <a href="#method">How SIMbue works</a>
+
+        <a href="#vision" class="sub">View synthesis</a>
+
+        <a href="#control" class="sub">Policy training</a>
+
+        <a href="#deployment" class="sub">Deployment</a>
+
+        <a href="#real-robot">Real robot results</a>
+
+        <a href="#bottle-results" class="sub">Bimanual bottles</a>
+
+        <a href="#results">Simulation results</a>
+
+        <a href="#ablations">Ablations</a>
+
+        <a href="#canonical-view" class="sub">Canonical view</a>
+
+        <a href="#pi05" class="sub">Pretrained π₀.₅</a>
+
+        <a href="#tldr">TL;DR</a>
+
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+      <main id="overview">
+        <header class="heading">
+          <h1><span>SIMbue:</span> Simulation Imbues Visuomotor Policies with Viewpoint Robustness</h1>
+          <p class="authors">
+            <span>Frank Chang,</span>
+
+            <span>Gaurav Mitra,</span>
+
+            <span>Albert Wilcox,</span>
+
+            <span>Pranav Somu,</span>
+
+            <span>Keerthi Kaashyap,</span>
+
+            <span>Arda Cinar Demirtas,</span>
+
+            <span>Mahbod Tajdini,</span>
+
+            <span>Martin Orrje,</span>
+
+            <span>Roham Zendehdel Nobari,</span>
+
+            <span>Animesh Garg</span>
+          </p>
+          <div class="actions">
+            <button class="button primary" type="button" data-unreleased="arXiv" aria-label="arXiv (coming soon)">
+              <svg width="17" height="17" aria-hidden="true"><use href="#paper-icon" /></svg>
+              arXiv
+            </button>
+
+            <button class="button outline" type="button" data-unreleased="Code" aria-label="Code (coming soon)">
+              <svg width="17" height="17" aria-hidden="true"><use href="#code-icon" /></svg>
+              Code
+            </button>
+
+            <a class="button" href="#bibtex">BibTeX</a>
+          </div>
+        </header>
+
+        <figure class="teaser">
+          <div class="workspace">
+            <img
+              src="assets/teaser.webp"
+              width="1767"
+              height="1400"
+              fetchpriority="high"
+              alt="Two robot arms and bottles on the reconstructed table. The scene camera moves from the blue demonstration view to the orange view, 55 degrees away."
+            />
+            <svg viewBox="0 0 315 250" aria-hidden="true">
+              <path d="M153 14 L270 45" stroke-dasharray="3 3" stroke-width="1.3" />
+              <path d="M264 39l7 6-9 2" stroke-width="1.3" />
+            </svg>
+            <span class="demo">Demo view</span>
+            <span class="shifted">+55°</span>
+          </div>
+          <figcaption>
+            <h2>Stand both bottles upright</h2>
+            <p>Real robot success · 20 trials per view</p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Policy</th>
+                  <th class="demo" scope="col">Demo view</th>
+                  <th class="shifted" scope="col">+55°</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Action co-training</th>
+
+                  <td>75%</td>
+
+                  <td>35%</td>
+                </tr>
+
+                <tr>
+                  <th scope="row">SIMbue (SNAP)</th>
+
+                  <td>100%</td>
+
+                  <td>100%</td>
+                </tr>
+              </tbody>
+            </table>
+            <a href="#real-robot">Watch the +55° trial ↓</a>
+          </figcaption>
+        </figure>
+
+        <section id="motivation">
+          <h2>What should a robot learn in simulation?</h2>
+          <p>
+            Action co-training helps. On the real bottle task, adding simulated actions to 60 real demonstrations raised mean success across four
+            camera shifts from 18.8% to 31.3%. But a scan can capture a bottle’s shape while leaving its mass and inertia uncertain. Simulating these
+            incorrectly changes how the bottle tips and which grasps work.
+          </p>
+          <p>
+            <strong>SIMbue uses simulation only to learn viewpoint robustness.</strong> We learn actions entirely from the same real demonstrations,
+            reaching 85.0% mean success with SNAP.
+          </p>
+        </section>
+
+        <section id="real-to-sim">
+          <h2>Scalable agentic real2sim</h2>
+          <p>
+            We scan each workspace with a LiDAR-equipped phone. An agent fits textured objects to the scan, adds the robot and movable joints, then
+            checks the reconstruction against the recorded images and depth. This gives us a scene we can render from new viewpoints without
+            calibrating how every object moves.
+          </p>
+
+          <figure class="reconstruction">
+            <video
+              id="workspace-film"
+              width="1280"
+              height="720"
+              controls
+              playsinline
+              muted
+              preload="metadata"
+              poster="assets/reconstruction.jpg"
+              src="assets/reconstruction.mp4"
+              aria-label="From the real oven workspace to the reconstructed simulator and twelve synchronized views"
+              aria-describedby="film-caption"
+            ></video>
+            <div class="chapters" role="group" aria-label="Jump to a stage of the reconstruction video" hidden>
+              <button type="button" data-start="0" aria-controls="workspace-film" aria-current="true"><span>0:00</span>Real workspace</button>
+              <button type="button" data-start="4" aria-controls="workspace-film"><span>0:04</span>Reconstruction</button>
+              <button type="button" data-start="12" aria-controls="workspace-film"><span>0:12</span>12 camera views</button>
+            </div>
+            <figcaption id="film-caption">
+              The camera moves from the real workspace into its Isaac Sim reconstruction. The final sequence shows the same door pull from 12
+              synchronized cameras at 3× speed.
+            </figcaption>
+          </figure>
+
+          <p>
+            MimicGen adapts a few demonstrations to new object placements, giving us 250 simulated trajectories per workspace. We render each state
+            from 12 cameras along a 180° arc. Every image shows the same grasp or door angle from a different viewpoint.
+          </p>
+        </section>
+
+        <section id="method">
+          <h2>How SIMbue works</h2>
+          <p>
+            In simulation, we train a model to predict what a camera at a new pose would see. On the robot, we always query the same
+            <strong>virtual camera</strong>, fixed relative to the robot base. The diagram follows SNAP, which predicts visual features at that pose.
+          </p>
+          <figure class="pipeline" data-step="simulate" aria-label="How SIMbue uses SNAP">
+            <div class="pipeline-controls" role="group" aria-label="Animation steps" hidden>
+              <button class="playback" type="button" aria-label="Play animation">
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                  <path class="play" d="M6 4l10 6-10 6Z" />
+                  <path class="pause" d="M7 5v10M13 5v10" />
+                  <path class="replay" d="M4 8a6.5 6.5 0 1 1 0 5M4 3v5h5" />
+                </svg>
+              </button>
+
+              <button type="button" data-frame="simulate" aria-pressed="true" aria-controls="pipeline-caption">
+                <span>1</span> Simulate<i aria-hidden="true"></i>
+              </button>
+
+              <button type="button" data-frame="fix" aria-pressed="false" aria-controls="pipeline-caption">
+                <span>2</span> Fix the view<i aria-hidden="true"></i>
+              </button>
+
+              <button type="button" data-frame="shift" aria-pressed="false" aria-controls="pipeline-caption">
+                <span>3</span> Move camera<i aria-hidden="true"></i>
+              </button>
+
+              <button type="button" data-frame="act" aria-pressed="false" aria-controls="pipeline-caption">
+                <span>4</span> Act<i aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div id="pipeline-visual" aria-hidden="true">
+              <div class="rig">
+                <svg viewBox="0 0 400 252">
+                  <defs>
+                    <g id="viewpoint">
+                      <path d="M200 42L164 144Q200 155 236 144Z" fill="currentColor" opacity=".16" stroke="none" />
+                      <path d="M200 45V144" stroke-dasharray="4 5" stroke-width="2.6" />
+                      <g fill="currentColor" stroke="white" stroke-width="2.5">
+                        <rect x="180" y="16" width="40" height="26" rx="6" />
+                        <path d="M191 42h18l4 8h-26z" />
+                      </g>
+                      <path stroke="white" d="M187 24h5" />
+                    </g>
+                  </defs>
+                  <image href="assets/method/workspace.webp" width="400" height="252" preserveAspectRatio="xMidYMid slice" />
+                  <path d="M82 112 A124 124 0 0 1 318 112" stroke="white" stroke-dasharray="2 6" />
+                  <use class="query" href="#viewpoint" />
+                  <use class="source" href="#viewpoint" />
+                </svg>
+                <span class="sim-label">Reconstructed workspace</span>
+                <span class="real-label">Camera schematic</span>
+              </div>
+
+              <div class="pipeline-tile input">
+                <div class="frames">
+                  <img src="assets/method/sim-input.webp" data-steps="simulate" class="shown" width="256" height="256" alt="" />
+
+                  <img src="assets/method/rear.webp" data-steps="fix" width="256" height="256" alt="" />
+
+                  <img src="assets/method/side.webp" data-steps="shift act" width="256" height="256" alt="" />
+                </div>
+
+                <span class="sim-label">Input view</span>
+                <span class="real-label">Real camera</span>
+              </div>
+
+              <div class="pipeline-tile output">
+                <div class="frames">
+                  <img src="assets/method/sim-target.webp" data-steps="simulate" class="shown" width="256" height="256" alt="" />
+
+                  <img src="assets/method/rear-features.png" data-steps="fix" width="256" height="256" alt="" />
+
+                  <img src="assets/method/side-features.png" data-steps="shift act" width="256" height="256" alt="" />
+                </div>
+
+                <span class="sim-label">Held-out view</span>
+                <span class="real-label">Fixed-view features</span>
+              </div>
+
+              <div class="pull">
+                <img src="assets/method/pull.webp" width="640" height="480" alt="" />
+                <span>Door pull</span>
+              </div>
+            </div>
+            <figcaption id="pipeline-caption">
+              <span data-caption="simulate"
+                >Two cameras see the same simulated reach. From the input image (orange), SNAP learns to predict features of the held-out image
+                (blue).</span
+              >
+
+              <span data-caption="fix" aria-hidden="true"
+                >We freeze SNAP and query the same virtual camera (blue) for every real demonstration. The policy learns to act from the predicted
+                features, shown here in color.</span
+              >
+
+              <span data-caption="shift" aria-hidden="true"
+                >After moving the physical camera, we update its calibration. Across two real reaches, the oven shifts in the image but stays in a
+                similar region of the feature map.</span
+              >
+
+              <span data-caption="act" aria-hidden="true"
+                >The policy combines the scene features, wrist features, and robot state to predict commands. The arm opens the door in this trial but
+                fails later in the task.</span
+              >
+            </figcaption>
+          </figure>
+
+          <h3 id="vision">1. Learn to predict a missing view</h3>
+          <p>
+            Consider a frame from the 12-camera sequence. We hold out one target image and supply its camera calibration. The model must predict the
+            view using images from other cameras. We fine-tune two pretrained view synthesis models on this task.
+          </p>
+          <p>
+            <strong>SNAP predicts features.</strong> A frozen DINOv3 encoder converts the target image into a grid of visual descriptors. SNAP
+            receives one or two other scene images with their calibration and predicts the target grid directly. We penalize errors in the descriptors
+            and in the differences between neighboring patches.
+          </p>
+          <p>
+            <strong>LVSM predicts pixels.</strong> Given a scene view and one wrist image per arm, LVSM synthesizes the target RGB image. We then
+            encode it with frozen DINOv3. Both approaches give the policy a 16 × 16 grid of 768-dimensional features.
+          </p>
+          <details>
+            <summary>What does each model optimize?</summary>
+            <figure class="training-example">
+              <div class="training-views">
+                <div class="context-views">
+                  <span>Input views</span>
+                  <img src="assets/training/sim-ctx1.jpg" alt="An oblique view of the gripper reaching toward the oven." />
+                  <img src="assets/training/sim-ctx2.jpg" alt="The same gripper and oven from the opposite side." />
+                </div>
+                <div class="target-view">
+                  <span>Target view</span>
+                  <img src="assets/training/sim-tgt.jpg" alt="An independent rendering of the same oven state at the target pose." />
+                </div>
+              </div>
+              <figcaption>
+                One SNAP training example. We give SNAP the two images on the left and the calibration of all three cameras. We use the image on the
+                right only to compute the target features.
+              </figcaption>
+            </figure>
+            <p>
+              For SNAP, let <var>F</var> be the DINOv3 target grid and <var>F̂</var> the prediction, each normalized per patch. Write <var>E</var> =
+              <var>F̂</var> − <var>F</var>. The first term below matches features, and the other two match horizontal and vertical changes across the
+              grid.
+            </p>
+            <div
+              class="formula"
+              role="math"
+              aria-label="Feature loss equals the L1 norm of the error divided by the number of feature elements, plus half the sum of the L1 norms of its horizontal and vertical finite differences."
+            >
+              <span>ℒ<sub>feat</sub> = ‖<var>E</var>‖<sub>1</sub> / (<var>L D</var>)</span>
+              <span>+ 0.5 (‖∇<sub>x</sub><var>E</var>‖<sub>1</sub> + ‖∇<sub>y</sub><var>E</var>‖<sub>1</sub>)</span>
+            </div>
+            <p>
+              Here <var>L</var> counts patches and <var>D</var> counts channels. The normalization applies only to the loss. For LVSM, we minimize
+              pixel mean squared error plus 0.5 times a perceptual loss computed with frozen VGG features. DINOv3 enters the LVSM pipeline after image
+              synthesis (paper, Eqs. 1–4, supplement, §B.2).
+            </p>
+          </details>
+          <p class="try-views">
+            What should the model preserve? Switch between the rear and side cameras, then open the oven door. Watch the features on the right.
+          </p>
+          <figure class="feature-demo">
+            <div class="feature-options">
+              <fieldset>
+                <legend>Camera</legend>
+                <label><input type="radio" name="camera" value="rear" checked /><span>Rear</span></label>
+                <label><input type="radio" name="camera" value="side" /><span>Side</span></label>
+              </fieldset>
+              <fieldset>
+                <legend>Door</legend>
+                <label><input type="radio" name="door" value="closed" checked /><span>Closed</span></label>
+                <label><input type="radio" name="door" value="open" /><span>Open</span></label>
+              </fieldset>
+            </div>
+            <div class="feature-pair">
+              <div>Camera image</div>
+              <div>Fixed-view features</div>
+
+              <img data-view="closed-rear" src="assets/features/closed-rgb-rear.jpg" alt="Oven door closed, rear camera." />
+              <img
+                class="prediction"
+                data-view="closed-rear"
+                src="assets/features/closed-feat-rear.png"
+                alt="SNAP features for the closed oven from the rear camera."
+              />
+
+              <img data-view="closed-side" src="assets/features/closed-rgb-side.jpg" alt="Oven door closed, side camera." hidden />
+              <img
+                class="prediction"
+                data-view="closed-side"
+                src="assets/features/closed-feat-side.png"
+                alt="SNAP features for the closed oven from the side camera."
+                hidden
+              />
+
+              <img data-view="open-rear" src="assets/features/open-rgb-rear.jpg" alt="Oven door open, rear camera." hidden />
+              <img
+                class="prediction"
+                data-view="open-rear"
+                src="assets/features/open-feat-rear.png"
+                alt="SNAP features for the open oven from the rear camera."
+                hidden
+              />
+
+              <img data-view="open-side" src="assets/features/open-rgb-side.jpg" alt="Oven door open, side camera." hidden />
+              <img
+                class="prediction"
+                data-view="open-side"
+                src="assets/features/open-feat-side.png"
+                alt="SNAP features for the open oven from the side camera."
+                hidden
+              />
+            </div>
+            <figcaption>
+              Moving the camera changes the image substantially while the predicted features stay similar. Opening the door changes both. The colors
+              show the same three principal components of DINOv3 features in every view.
+            </figcaption>
+          </figure>
+
+          <h3 id="control">2. Learn actions from real demonstrations</h3>
+          <p>
+            We freeze the view synthesizer and process every real demonstration through it. At each step, we query the same virtual camera. The policy
+            also receives the original wrist features, joint positions, and gripper states. The scene view locates the task in the workspace, while
+            the wrists provide close-up views as the grippers approach the objects.
+          </p>
+          <p>
+            We train a diffusion transformer to predict 16 commands at a time. During training, we add noise to a demonstrated action sequence and
+            train the transformer to predict that noise given the observation. Only the input projections, robot state embeddings, and action model
+            update.
+          </p>
+
+          <h3 id="deployment">3. Move the camera and update its calibration</h3>
+          <p>
+            At deployment, we supply the new scene camera pose relative to the robot. The virtual camera, wrist mounts, and model weights stay fixed.
+            The robot uses RGB images and its own state. We use depth for the initial scan only. Moving the camera requires no new demonstrations or
+            policy updates.
+          </p>
+          <details>
+            <summary>Calibration and execution on the robot</summary>
+            <p>
+              We record a ChArUco board from eight arm poses where both the scene and wrist cameras can see it. These observations and the robot poses
+              determine camera extrinsics in the robot-base frame.
+            </p>
+            <p>
+              The controller uses eight DDIM denoising steps to predict a 16-command sequence. It queries the policy every two commands (15 Hz),
+              combining overlapping predictions to issue commands at 30 Hz. We reset the prediction history before each trial (supplement, Table 6 and
+              §B.4).
+            </p>
+          </details>
+        </section>
+
+        <section id="real-robot">
+          <h2>Real robot results</h2>
+          <p>
+            We use the same simulated trajectories in two ways. <strong>Action co-training</strong> adds simulated actions to the real demonstrations.
+            <strong>SIMbue</strong> uses only the rendered views to train its visual model. We match the real demonstrations and the starting object
+            positions across policies.
+          </p>
+          <div class="chooser" role="group" aria-label="Robot task" hidden>
+            <button aria-controls="bottles" aria-pressed="true">Stand two bottles</button>
+
+            <button aria-controls="oven" aria-pressed="false">Place a croissant in the oven</button>
+          </div>
+
+          <article id="bottles" aria-label="Stand two bottles">
+            <figure>
+              <div class="clip-labels"><span>Action co-training</span><span>SIMbue (SNAP)</span></div>
+              <video
+                width="1672"
+                height="464"
+                aria-label="Side-by-side trials at +55 degrees"
+                controls
+                playsinline
+                muted
+                loop
+                preload="none"
+                poster="assets/bottles.jpg"
+                src="assets/bottles.mp4"
+              ></video>
+              <figcaption>
+                <strong>Stand two bottles at +55°.</strong> The co-trained policy misses a bottle in this trial. SIMbue stands both upright. Both
+                clips play at 2.5× speed.
+              </figcaption>
+            </figure>
+
+            <p>
+              One bottle is full and the other is a quarter full. We left their simulated masses and moments of inertia uncalibrated. Across four
+              shifted cameras, SIMbue (SNAP) stood both bottles in <strong>85.0%</strong> of trials, compared with <strong>31.3%</strong> for action
+              co-training.
+            </p>
+            <p>
+              At +55°, the co-trained policy grasped the first bottle in 18 of 20 trials, stood it upright in 13, and finished both bottles in seven.
+              SIMbue (SNAP) completed all 20 trials.
+            </p>
+          </article>
+
+          <article id="oven" aria-label="Place a croissant in the oven">
+            <figure>
+              <video
+                width="956"
+                height="716"
+                aria-label="Single-arm oven trial at +20 degrees"
+                controls
+                playsinline
+                muted
+                loop
+                preload="none"
+                poster="assets/oven.jpg"
+                src="assets/oven.mp4"
+              ></video>
+              <figcaption>
+                <strong>Place a croissant in the oven at +20°.</strong> The arm opens the door, grasps the croissant, and places it inside. This trial
+                plays at 2.5× speed.
+              </figcaption>
+            </figure>
+
+            <p>
+              For the oven, we calibrated mass, inertia, and hinge resistance. At +20°, both SIMbue variants succeeded in
+              <strong>9 of 10</strong> trials, compared with <strong>4 of 10</strong> for action co-training. Across all four shifts, the gap narrowed
+              to 35.0% for SNAP versus 30.0% for co-training.
+            </p>
+          </article>
+
+          <div id="bottle-results">
+            <h3>Bimanual bottle results</h3>
+            <p>
+              Each policy learns from the same 60 real demonstrations. We measure how often both bottles stand upright across four new camera views
+              (20 trials each).
+            </p>
+            <div class="bottle-comparisons">
+              <figure>
+                <h4>Simulation finetuning</h4>
+
+                <dl class="success-bars" aria-label="Bottle success with a fixed virtual camera">
+                  <div>
+                    <dt>Pretrained SNAP</dt>
+                    <dd>
+                      <span class="bar" aria-hidden="true" style="--rate: 0%"></span>
+                      0.0%
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>Finetuned SNAP</dt>
+                    <dd>
+                      <span class="bar" aria-hidden="true" style="--rate: 85%"></span>
+                      85.0%
+                    </dd>
+                  </div>
+                </dl>
+
+                <figcaption>We kept the virtual camera fixed and finetuned SNAP on renders of the bottle scene.</figcaption>
+              </figure>
+              <figure>
+                <h4>Action co-training</h4>
+
+                <dl class="success-bars" aria-label="Bottle success by co-training encoder">
+                  <div>
+                    <dt>RGB + ResNet18</dt>
+                    <dd>
+                      <span class="bar" aria-hidden="true" style="--rate: 31.3%"></span>
+                      31.3%
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>Frozen DINOv3</dt>
+                    <dd>
+                      <span class="bar" aria-hidden="true" style="--rate: 0%"></span>
+                      0.0%
+                    </dd>
+                  </div>
+                </dl>
+
+                <figcaption>
+                  With frozen DINOv3, the robot completed 19/20 trials at the training view but never grasped the second bottle at new views.
+                </figcaption>
+              </figure>
+            </div>
+            <p>When <strong>LVSM</strong> synthesized a fixed view, replacing ResNet18 with frozen DINOv3 raised success from 5.0% to 48.8%.</p>
+          </div>
+
+          <details id="bimanual-results">
+            <summary>Full-task success by camera angle (bimanual)</summary>
+            <div class="explorer">
+              <div class="render">
+                <img
+                  data-angle="-65"
+                  src="assets/views/yaw-60.webp"
+                  width="1280"
+                  height="720"
+                  alt="Isaac Sim bottle workspace at −60°."
+                  fetchpriority="low"
+                  hidden
+                />
+
+                <img
+                  data-angle="-30"
+                  src="assets/views/yaw-30.webp"
+                  width="1280"
+                  height="720"
+                  alt="Isaac Sim bottle workspace at −30°."
+                  fetchpriority="low"
+                  hidden
+                />
+
+                <img
+                  data-angle="0"
+                  src="assets/views/yaw0.webp"
+                  width="1280"
+                  height="720"
+                  alt="Isaac Sim bottle workspace at 0°."
+                  fetchpriority="low"
+                  hidden
+                />
+
+                <img
+                  data-angle="15"
+                  src="assets/views/yaw15.webp"
+                  width="1280"
+                  height="720"
+                  alt="Isaac Sim bottle workspace at +15°."
+                  fetchpriority="low"
+                  hidden
+                />
+
+                <img
+                  data-angle="55"
+                  src="assets/views/yaw55.webp"
+                  width="1280"
+                  height="720"
+                  alt="Isaac Sim bottle workspace at +55°."
+                  fetchpriority="low"
+                />
+
+                <span>Isaac Sim</span>
+              </div>
+              <div class="readout">
+                <fieldset class="angles">
+                  <legend>Real camera yaw</legend>
+
+                  <label>
+                    <input type="radio" name="yaw" value="-65" />
+                    <span>−65°</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="yaw" value="-30" />
+                    <span>−30°</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="yaw" value="0" />
+                    <span>0°</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="yaw" value="15" />
+                    <span>+15°</span>
+                  </label>
+
+                  <label>
+                    <input type="radio" name="yaw" value="55" checked />
+                    <span>+55°</span>
+                  </label>
+                </fieldset>
+                <div aria-live="polite" aria-atomic="true">
+                  <div class="scores" data-angle="-65" hidden>
+                    <div class="kicker">Success at −65° · 20 trials</div>
+
+                    <div class="score snap">
+                      <span>SIMbue (SNAP)</span>
+                      <strong>70%</strong>
+                      <div class="track"><div style="width: 70%"></div></div>
+                    </div>
+
+                    <div class="score cotrain">
+                      <span>Action co-training</span>
+                      <strong>0%</strong>
+                      <div class="track"><div style="width: 0%"></div></div>
+                    </div>
+
+                    <small>The closest simulated view is −60°.</small>
+                  </div>
+
+                  <div class="scores" data-angle="-30" hidden>
+                    <div class="kicker">Success at −30° · 20 trials</div>
+
+                    <div class="score snap">
+                      <span>SIMbue (SNAP)</span>
+                      <strong>90%</strong>
+                      <div class="track"><div style="width: 90%"></div></div>
+                    </div>
+
+                    <div class="score cotrain">
+                      <span>Action co-training</span>
+                      <strong>40%</strong>
+                      <div class="track"><div style="width: 40%"></div></div>
+                    </div>
+                  </div>
+
+                  <div class="scores" data-angle="0" hidden>
+                    <div class="kicker">Success at 0° · 20 trials</div>
+
+                    <div class="score snap">
+                      <span>SIMbue (SNAP)</span>
+                      <strong>100%</strong>
+                      <div class="track"><div style="width: 100%"></div></div>
+                    </div>
+
+                    <div class="score cotrain">
+                      <span>Action co-training</span>
+                      <strong>75%</strong>
+                      <div class="track"><div style="width: 75%"></div></div>
+                    </div>
+                  </div>
+
+                  <div class="scores" data-angle="15" hidden>
+                    <div class="kicker">Success at +15° · 20 trials</div>
+
+                    <div class="score snap">
+                      <span>SIMbue (SNAP)</span>
+                      <strong>80%</strong>
+                      <div class="track"><div style="width: 80%"></div></div>
+                    </div>
+
+                    <div class="score cotrain">
+                      <span>Action co-training</span>
+                      <strong>50%</strong>
+                      <div class="track"><div style="width: 50%"></div></div>
+                    </div>
+                  </div>
+
+                  <div class="scores" data-angle="55">
+                    <div class="kicker">Success at +55° · 20 trials</div>
+
+                    <div class="score snap">
+                      <span>SIMbue (SNAP)</span>
+                      <strong>100%</strong>
+                      <div class="track"><div style="width: 100%"></div></div>
+                    </div>
+
+                    <div class="score cotrain">
+                      <span>Action co-training</span>
+                      <strong>35%</strong>
+                      <div class="track"><div style="width: 35%"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="scroll" tabindex="0" role="region" aria-label="Stand two bottles results">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Camera yaw</th>
+                    <th scope="col">0°</th>
+                    <th scope="col">−65°</th>
+                    <th scope="col">−30°</th>
+                    <th scope="col">+15°</th>
+                    <th scope="col">+55°</th>
+                    <th scope="col">Shifted mean</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Observed RGB</th>
+                    <td data-yaw="0°">17/20</td>
+                    <td data-yaw="−65°">2/20</td>
+                    <td data-yaw="−30°">5/20</td>
+                    <td data-yaw="+15°">6/20</td>
+                    <td data-yaw="+55°">2/20</td>
+                    <td>18.8%</td>
+                  </tr>
+
+                  <tr>
+                    <th scope="row">Action co-training</th>
+                    <td data-yaw="0°">15/20</td>
+                    <td data-yaw="−65°">0/20</td>
+                    <td data-yaw="−30°">8/20</td>
+                    <td data-yaw="+15°">10/20</td>
+                    <td data-yaw="+55°">7/20</td>
+                    <td>31.3%</td>
+                  </tr>
+
+                  <tr>
+                    <th scope="row">SIMbue (LVSM + DINOv3)</th>
+                    <td data-yaw="0°">19/20</td>
+                    <td data-yaw="−65°">9/20</td>
+                    <td data-yaw="−30°">12/20</td>
+                    <td data-yaw="+15°">0/20</td>
+                    <td data-yaw="+55°">18/20</td>
+                    <td>48.8%</td>
+                  </tr>
+
+                  <tr>
+                    <th scope="row">SIMbue (SNAP)</th>
+                    <td data-yaw="0°">20/20</td>
+                    <td data-yaw="−65°">14/20</td>
+                    <td data-yaw="−30°">18/20</td>
+                    <td data-yaw="+15°">16/20</td>
+                    <td data-yaw="+55°">20/20</td>
+                    <td>85.0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="note">
+              Both bottles must stand upright for a trial to count. Each policy trained on 60 real demonstrations. The mean excludes 0°, the
+              demonstration view (supplement, Tables 10 and 12).
+            </p>
+          </details>
+
+          <details>
+            <summary>What is held fixed in the co-training comparison?</summary>
+            <p>
+              Both approaches use a diffusion transformer and the same number of policy updates. Each co-training update adds 128 simulated examples
+              to the 128 real examples, so it processes twice as many action examples per update. SIMbue has a separate visual fine-tuning stage.
+              These comparisons match the real data and policy update counts, with different overall training costs.
+            </p>
+          </details>
+        </section>
+
+        <section id="results">
+          <h2>Simulation results</h2>
+          <p>
+            How much does a fixed view help when the images come from the same simulator at training and test time? We train each diffusion
+            transformer on single-view demonstrations (200 for the oven, 60 for the bottles).
+          </p>
+          <figure id="transfer">
+            <table class="simulation" aria-describedby="simulation-caption">
+              <thead>
+                <tr>
+                  <th scope="col">Visual input</th>
+                  <th scope="col">Oven</th>
+                  <th scope="col">Bottles</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Observed RGB</th>
+                  <td>25.5%</td>
+                  <td>18.4%</td>
+                </tr>
+
+                <tr>
+                  <th scope="row">Observed DINOv3</th>
+                  <td>14.1%</td>
+                  <td>13.5%</td>
+                </tr>
+
+                <tr>
+                  <th scope="row">LVSM (RGB control)</th>
+                  <td>77.1%</td>
+                  <td>31.0%</td>
+                </tr>
+
+                <tr>
+                  <th scope="row">SIMbue (SNAP)</th>
+                  <td>59.6%</td>
+                  <td>24.3%</td>
+                </tr>
+
+                <tr>
+                  <th scope="row">SIMbue (LVSM + DINOv3)</th>
+                  <td>80.2%</td>
+                  <td>41.0%</td>
+                </tr>
+              </tbody>
+            </table>
+            <figcaption id="simulation-caption">
+              Mean task success over seven changes in camera yaw, pitch, or distance, with 70 held-out starts per view. Both SIMbue variants
+              outperform observed RGB on both tasks (supplement, Tables 7 and 8).
+            </figcaption>
+          </figure>
+          <p>
+            With ResNet18, switching from observed RGB to LVSM’s fixed view raised oven success from 25.5% to 77.1%. This comparison changes both the
+            visual model and the viewpoint.
+          </p>
+        </section>
+
+        <section id="ablations">
+          <h2>Ablations</h2>
+          <p>
+            We train each policy on the same 200 simulated oven demonstrations and measure mean success across seven new camera views (70 starts
+            each).
+          </p>
+
+          <figure class="ablation" id="canonical-view">
+            <figcaption>
+              <h3>Does the canonical view matter?</h3>
+              <p>
+                To isolate viewpoint, we use the same SNAP model after simulation finetuning. We ask it to predict features at either the observed
+                camera pose or a fixed (canonical) pose.
+              </p>
+              <p><strong>Fixing the pose more than doubled success.</strong></p>
+            </figcaption>
+
+            <dl class="success-bars" aria-label="Oven success by SNAP target view">
+              <div>
+                <dt>Observed view</dt>
+                <dd>
+                  <span class="bar" aria-hidden="true" style="--rate: 30.8%"></span>
+                  30.8%
+                </dd>
+              </div>
+
+              <div>
+                <dt>Canonical view</dt>
+                <dd>
+                  <span class="bar" aria-hidden="true" style="--rate: 65.5%"></span>
+                  65.5%
+                </dd>
+              </div>
+            </dl>
+          </figure>
+
+          <figure class="ablation" id="pi05">
+            <figcaption>
+              <h3>Does a fixed view help pretrained π<sub>0.5</sub>?</h3>
+              <p>
+                LVSM renders the fixed view in RGB, so we can test π<sub>0.5</sub> with its original SigLIP encoder. We repeat the comparison with
+                DINOv3.
+              </p>
+              <p><strong>With either encoder, success rose at new views</strong> but fell at the demonstration view.</p>
+            </figcaption>
+            <div class="encoder-pairs">
+              <h4>π<sub>0.5</sub> with SigLIP</h4>
+
+              <dl class="success-bars" aria-label="Oven success with π0.5 and SigLIP">
+                <div>
+                  <dt>Observed RGB</dt>
+                  <dd>
+                    <span class="bar" aria-hidden="true" style="--rate: 74.7%"></span>
+                    74.7%
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>LVSM (fixed)</dt>
+                  <dd>
+                    <span class="bar" aria-hidden="true" style="--rate: 89%"></span>
+                    89.0%
+                  </dd>
+                </div>
+              </dl>
+
+              <h4>π<sub>0.5</sub> with DINOv3</h4>
+
+              <dl class="success-bars" aria-label="Oven success with π0.5 and DINOv3">
+                <div>
+                  <dt>Observed RGB</dt>
+                  <dd>
+                    <span class="bar" aria-hidden="true" style="--rate: 17.1%"></span>
+                    17.1%
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>LVSM (fixed)</dt>
+                  <dd>
+                    <span class="bar" aria-hidden="true" style="--rate: 73.1%"></span>
+                    73.1%
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </figure>
+        </section>
+
+        <section id="tldr">
+          <h2>TL;DR</h2>
+          <p>
+            Agentic real2sim can reproduce how a scene looks from different viewpoints even when the simulator gets the physics wrong.
+            <strong>SIMbue learns viewpoint robustness from these renders and control only from real demonstrations.</strong>
+          </p>
+        </section>
+        <section id="bibtex">
+          <h2>BibTeX</h2>
+          <div class="citation">
+            <button id="copy" class="button outline" aria-live="polite">Copy</button>
+            <pre><code>@unpublished{chang_simbue,
+  title  = {{SIMbue}: Simulation Imbues Visuomotor Policies with Viewpoint Robustness},
+  author = {Frank Chang and
+            Gaurav Mitra and
+            Albert Wilcox and
+            Pranav Somu and
+            Keerthi Kaashyap and
+            Arda Cinar Demirtas and
+            Mahbod Tajdini and
+            Martin Orrje and
+            Roham Zendehdel Nobari and
+            Animesh Garg},
+  note   = {Manuscript}
+}</code></pre>
+          </div>
+        </section>
+        <footer>
+          <a href="#overview">Back to top ↑</a><span>Layout inspired by <a href="https://q-planning.github.io/">Q-Planning</a></span>
+        </footer>
+      </main>
+    </div>
+    <div class="notice" role="status"></div>
+  </body>
+</html>
